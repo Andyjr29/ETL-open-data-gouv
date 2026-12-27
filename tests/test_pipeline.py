@@ -1,5 +1,7 @@
 """Tests hors ligne : les appels HTTP sont simulés."""
 
+import gzip
+
 import duckdb
 import pytest
 
@@ -49,10 +51,23 @@ def fake_iter_jsonl(url: str, params: dict | None = None):
         }
 
 
+def fake_download(url: str, target) -> None:
+    header = (
+        "id_mutation,date_mutation,numero_disposition,nature_mutation,valeur_fonciere,"
+        "code_commune,code_departement,id_parcelle,type_local,surface_reelle_bati,"
+        "nombre_pieces_principales"
+    )
+    dep = target.name.split(".")[0]
+    flat = f"m-{dep},2025-03-01,1,Vente,200000,44109,44,p1,Appartement,50,2"
+    with gzip.open(target, "wt", encoding="utf-8") as handle:
+        handle.write("\n".join([header, flat, flat]) + "\n")
+
+
 @pytest.fixture
 def warehouse(tmp_path, monkeypatch):
     monkeypatch.setattr(common, "get_json", fake_get_json)
     monkeypatch.setattr(common, "iter_jsonl", fake_iter_jsonl)
+    monkeypatch.setattr(common, "download", fake_download)
     db = tmp_path / "test.duckdb"
     run.run(db, NO_MINIMUM)
     return db

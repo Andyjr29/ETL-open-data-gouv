@@ -1,10 +1,14 @@
 """Catalogue data.gouv.fr : jeux de données et ressources, en incrémental."""
 
 import logging
+import tempfile
 from collections.abc import Iterator, Sequence
+from pathlib import Path
 from typing import Any
 
 import dlt
+import duckdb
+import pyarrow as pa
 
 from pipelines import common
 
@@ -58,3 +62,49 @@ def _theme_resource(theme: str, max_pages: int):
 @dlt.source(name="datagouv")
 def datagouv_source(themes: Sequence[str] = THEMES, max_pages: int = 2):
     return [_theme_resource(theme, max_pages) for theme in themes]
+
+
+DVF_URL = "https://files.data.gouv.fr/geo-dvf/latest/csv/{year}/departements/{dep}.csv.gz"
+# DVF ne couvre ni l'Alsace-Moselle (57, 67, 68) ni Mayotte (976).
+DVF_DEPARTEMENTS = ("33", "44", "59", "69", "75")
+DVF_YEAR = 2025
+
+
+@dlt.resource(name="dvf_mutations", write_disposition="merge", merge_key="lot")
+def dvf_mutations(departements: Sequence[str] = DVF_DEPARTEMENTS, year: int = DVF_YEAR):
+    """Recharger un lot (année, département) remplace ses lignes : pas de doublons."""
+    for dep in departements:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / f"{dep}.csv.gz"
+            common.download(DVF_URL.format(year=year, dep=dep), path)
+            with duckdb.connect() as con:
+                # all_varchar préserve les codes INSEE (zéros en tête, Corse).
+                reader = con.sql(
+                    """
+                    SELECT
+                        ? AS lot,
+                        id_mutation,
+                        CAST(date_mutation AS DATE) AS date_mutation,
+                        numero_disposition,
+                        nature_mutation,
+                        CAST(valeur_fonciere AS DOUBLE) AS valeur_fonciere,
+                        code_commune,
+                        code_departement,
+                        id_parcelle,
+                        type_local,
+                        CAST(surface_reelle_bati AS DOUBLE) AS surface_reelle_bati,
+                        nombre_pieces_principales
+                    FROM read_csv(
+                        ?, header = true, all_varchar = true,
+                        delim = ',', quote = '"', escape = '"'
+                    )
+                    """,
+                    params=[f"{year}-{dep}", str(path)],
+                ).to_arrow_reader(50_000)
+                for batch in reader:
+                    yield pa.Table.from_batches([batch])
+
+
+@dlt.source(name="dvf")
+def dvf_source(departements: Sequence[str] = DVF_DEPARTEMENTS, year: int = DVF_YEAR):
+    return dvf_mutations(departements, year)

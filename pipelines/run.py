@@ -10,7 +10,7 @@ from pathlib import Path
 import dlt
 import duckdb
 
-from pipelines.datagouv_source import datagouv_source
+from pipelines.datagouv_source import datagouv_source, dvf_source
 from pipelines.insee_source import insee_source
 from pipelines.ods_source import ods_source
 from quality.checks import run_checks
@@ -28,7 +28,7 @@ def run(db_path: Path | None = None, min_rows: dict[str, int] | None = None) -> 
         dataset_name="raw",
         pipelines_dir=str(db_path.parent / ".dlt_pipelines"),
     )
-    for source in (ods_source(), insee_source(), datagouv_source()):
+    for source in (ods_source(), insee_source(), datagouv_source(), dvf_source()):
         logging.info("%s", pipeline.run(source))
 
     with duckdb.connect(str(db_path)) as con:
