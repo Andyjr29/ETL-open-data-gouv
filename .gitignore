@@ -1,0 +1,9 @@
+*.ipynb
+.ipynb_checkpoints/
+data/
+.dlt/secrets.toml
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
