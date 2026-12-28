@@ -3,6 +3,11 @@ services:
     name: etl-open-data-gouv-api
     runtime: python
     plan: free
+    buildFilter:
+      ignoredPaths:
+        - notebooks/**
+        - README.md
+        - tests/**
     buildCommand: >-
       pip install "dlt[duckdb]>=1.34,<2" pyarrow pandas fastapi uvicorn &&
       python -m pipelines.run
@@ -16,6 +21,11 @@ services:
     name: etl-open-data-gouv-portail
     runtime: python
     plan: free
+    buildFilter:
+      ignoredPaths:
+        - notebooks/**
+        - README.md
+        - tests/**
     buildCommand: >-
       pip install "dlt[duckdb]>=1.34,<2" pyarrow pandas "datasette>=0.65,<1" &&
       python -m pipelines.run &&
