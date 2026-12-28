@@ -1,0 +1,29 @@
+{
+  "title": "Open Data FR",
+  "description": "Marts issus de data.gouv.fr, de l'INSEE et d'Opendatasoft.",
+  "databases": {
+    "marts": {
+      "tables": {
+        "communes": {
+          "label_column": "nom",
+          "facets": ["code_departement"],
+          "description": "Population municipale par commune (code INSEE)."
+        },
+        "departements": {
+          "label_column": "nom",
+          "description": "Population municipale par département."
+        },
+        "prix_communes": {
+          "facets": ["type_local", "annee"],
+          "sort_desc": "nb_ventes",
+          "description": "Prix médian au m² issu de DVF. Prudence si nb_ventes est faible."
+        },
+        "catalogue_datasets": {
+          "label_column": "titre",
+          "facets": ["organisation", "licence"],
+          "description": "Jeux de données data.gouv.fr suivis."
+        }
+      }
+    }
+  }
+}

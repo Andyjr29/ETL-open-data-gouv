@@ -52,3 +52,10 @@ def test_catalogue_counts_resources(warehouse):  # noqa: F811
     with duckdb.connect(str(warehouse)) as con:
         rows = con.execute("SELECT nb_ressources FROM marts.catalogue_datasets").fetchall()
     assert rows == [(1,)] * 5
+
+
+def test_departements_and_dataset_search(client):
+    assert client.get("/departements").json()[0]["code_departement"] == "44"
+    found = client.get("/datasets", params={"q": "DVF"}).json()
+    assert [d["id"] for d in found] == ["dvf"]
+    assert client.get("/datasets", params={"q": "x"}).status_code == 422

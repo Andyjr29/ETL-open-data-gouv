@@ -12,7 +12,7 @@ from pydantic import BaseModel
 DEFAULT_DB = Path(__file__).resolve().parents[1] / "data" / "warehouse.duckdb"
 CodeInsee = Annotated[str, "Code INSEE de la commune"]
 
-app = FastAPI(title="Open Data FR", version="0.2.0")
+app = FastAPI(title="Open Data FR", version="0.3.0")
 
 
 class Commune(BaseModel):
@@ -75,4 +75,43 @@ def get_prix(code_insee: CodeInsee, db: Db):
         db,
         "SELECT * FROM marts.prix_communes WHERE code_insee = ? ORDER BY annee, type_local",
         [code_insee],
+    )
+
+
+class Departement(BaseModel):
+    code_departement: str
+    nom: str
+    code_region: str | None
+    region: str | None
+    annee_population: int | None
+    population_municipale: int | None
+
+
+class Dataset(BaseModel):
+    id: str
+    titre: str | None
+    organisation: str | None
+    licence: str | None
+    mis_a_jour_le: str | None
+    nb_ressources: int
+
+
+@app.get("/departements", response_model=list[Departement])
+def list_departements(db: Db):
+    return _rows(db, "SELECT * FROM marts.departements ORDER BY code_departement", [])
+
+
+@app.get("/datasets", response_model=list[Dataset])
+def search_datasets(
+    db: Db,
+    q: Annotated[str, Query(min_length=2, description="Texte cherché dans le titre")],
+    limit: Annotated[int, Query(ge=1, le=100)] = 20,
+):
+    return _rows(
+        db,
+        "SELECT id, titre, organisation, licence, "
+        "CAST(mis_a_jour_le AS VARCHAR) AS mis_a_jour_le, nb_ressources "
+        "FROM marts.catalogue_datasets WHERE contains(lower(titre), lower(?)) "
+        "ORDER BY mis_a_jour_le DESC LIMIT ?",
+        [q, limit],
     )
