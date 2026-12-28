@@ -46,3 +46,9 @@ def test_sqlite_export(warehouse, tmp_path):  # noqa: F811
     export(warehouse, target)
     with sqlite3.connect(target) as con:
         assert con.execute("SELECT count(*) FROM communes").fetchone() == (1,)
+
+
+def test_catalogue_counts_resources(warehouse):  # noqa: F811
+    with duckdb.connect(str(warehouse)) as con:
+        rows = con.execute("SELECT nb_ressources FROM marts.catalogue_datasets").fetchall()
+    assert rows == [(1,)] * 5

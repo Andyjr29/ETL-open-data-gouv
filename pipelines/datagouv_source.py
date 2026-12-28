@@ -56,6 +56,8 @@ def _theme_resource(theme: str, max_pages: int):
         table_name="datasets",
         write_disposition="merge",
         primary_key="id",
+        # Colonnes créées même si l'API ne les renseigne sur aucune ligne.
+        columns={name: {"data_type": "text"} for name in ("title", "organization", "license")},
     )()
 
 

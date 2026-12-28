@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Aucun fichier de données versionné
+        run: |
+          if git ls-files | grep -E '^data/'; then
+            echo "::error::Le dossier data/ ne doit pas être versionné"
+            exit 1
+          fi
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.12"
+          activate-environment: true
+      - run: uv pip install -r pyproject.toml --extra dev
+      - run: ruff check .
+      - run: pytest -q
