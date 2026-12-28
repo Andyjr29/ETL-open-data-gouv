@@ -3,6 +3,10 @@
 [![CI](https://github.com/Andyjr29/ETL-open-data-gouv/actions/workflows/ci.yml/badge.svg)](https://github.com/Andyjr29/ETL-open-data-gouv/actions/workflows/ci.yml)
 
 <!-- deploiement:debut -->
+[![API](https://img.shields.io/website?url=https%3A%2F%2Fetl-open-data-gouv-api.onrender.com%2Fdocs&label=API&up_message=en%20ligne&down_message=hors%20ligne)](https://etl-open-data-gouv-api.onrender.com/docs) [![Portail](https://img.shields.io/website?url=https%3A%2F%2Fetl-open-data-gouv-portail.onrender.com%2F&label=Portail&up_message=en%20ligne&down_message=hors%20ligne)](https://etl-open-data-gouv-portail.onrender.com/)
+
+- **API :** https://etl-open-data-gouv-api.onrender.com/docs
+- **Portail :** https://etl-open-data-gouv-portail.onrender.com/
 <!-- deploiement:fin -->
 
 Ce projet ingère des données publiques issues de data.gouv.fr, de l'INSEE et d'Opendatasoft, les contrôle et les réunit dans un entrepôt DuckDB joint par les codes INSEE (COG). La chaîne repose sur dlt, DuckDB, FastAPI, Datasette et GitHub Actions.
