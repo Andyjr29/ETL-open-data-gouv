@@ -41,3 +41,12 @@ jobs:
           path: data/marts.sqlite
           retention-days: 14
           if-no-files-found: error
+      # Sans secret configuré, l'étape ne fait rien.
+      - name: Redéployer sur Render
+        env:
+          HOOK_API: ${{ secrets.RENDER_HOOK_API }}
+          HOOK_PORTAIL: ${{ secrets.RENDER_HOOK_PORTAIL }}
+        run: |
+          for hook in "$HOOK_API" "$HOOK_PORTAIL"; do
+            if [ -n "$hook" ]; then curl -fsS -o /dev/null -X POST "$hook"; fi
+          done

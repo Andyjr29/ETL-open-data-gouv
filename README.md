@@ -2,6 +2,9 @@
 
 [![CI](https://github.com/Andyjr29/ETL-open-data-gouv/actions/workflows/ci.yml/badge.svg)](https://github.com/Andyjr29/ETL-open-data-gouv/actions/workflows/ci.yml)
 
+<!-- deploiement:debut -->
+<!-- deploiement:fin -->
+
 Ce projet ingère des données publiques issues de data.gouv.fr, de l'INSEE et d'Opendatasoft, les contrôle et les réunit dans un entrepôt DuckDB joint par les codes INSEE (COG). La chaîne repose sur dlt, DuckDB, FastAPI, Datasette et GitHub Actions.
 
 L'objectif est d'intégrer 3 portails et au moins 10 tables, avec un rafraîchissement quotidien, des contrôles qui bloquent la publication de données invalides et une exposition par API et portail.
@@ -18,13 +21,13 @@ Résultats générés le 28/12/2026 par `pipelines/report.py`.
 | `raw.ref_communes` | 34 888 |
 | `raw.ref_departements` | 109 |
 | `raw.populations` | 34 958 |
-| `raw.datasets` | 419 |
-| `raw.datasets__resources` | 1 940 |
+| `raw.datasets` | 421 |
+| `raw.datasets__resources` | 1 942 |
 | `raw.dvf_mutations` | 467 238 |
 | `marts.communes` | 34 888 |
 | `marts.departements` | 109 |
 | `marts.prix_communes` | 2 244 |
-| `marts.catalogue_datasets` | 419 |
+| `marts.catalogue_datasets` | 421 |
 
 ### Couverture des populations
 
@@ -57,7 +60,7 @@ Résultats générés le 28/12/2026 par `pipelines/report.py`.
 | 10 tables | Atteint | 6 tables brutes et 4 tables analytiques |
 | Mise à jour quotidienne | Planifiée dans GitHub Actions | Seul le catalogue data.gouv.fr est incrémental, les autres sources sont rechargées |
 | Contrôles bloquants | En place pour les tables `marts` | La couche `raw` est chargée avant les contrôles |
-| API et portail | Disponibles en local et dans Colab | Aucun déploiement en ligne |
+| API et portail | Disponibles en local et dans Colab ; déploiement Render configuré | Offre gratuite avec mise en veille |
 
 ## Architecture
 
@@ -90,6 +93,7 @@ ETL-open-data-gouv/
 ├── tests/
 ├── pyproject.toml
 ├── LICENSE
+├── render.yaml            # déploiement Render
 └── README.md
 ```
 
@@ -145,6 +149,15 @@ Avec `uv` : `uv run ruff check . && uv run pytest -q`.
 
 Sur Google Colab, ajouter le secret `GITHUB_TOKEN` (avec le droit de modifier les workflows si nécessaire), puis exécuter les notebooks dans l'ordre des sprints.
 
+## Déploiement
+
+`render.yaml` décrit deux services web Render gratuits : l'API et le portail Datasette.
+
+1. Sur [render.com](https://render.com), choisir **New → Blueprint** et sélectionner ce dépôt.
+2. Chaque build lance le pipeline, contrôles compris, puis démarre le service.
+3. Pour le rafraîchissement quotidien, créer un Deploy Hook par service et l'enregistrer dans les secrets GitHub Actions `RENDER_HOOK_API` et `RENDER_HOOK_PORTAIL`.
+4. Ajouter les liens et badges : `python -m pipelines.report --api URL --portail URL`.
+
 ## Méthodologie
 
 - **Ingestion :** catalogue data.gouv.fr en incrémental (fusion sur `id`), 2 pages de 50 jeux par thème au maximum ; DVF remplacée par lot (année, département) ; populations et référentiel rechargés en entier.
@@ -155,6 +168,8 @@ Sur Google Colab, ajouter le secret `GITHUB_TOKEN` (avec le droit de modifier le
 
 ## Limites
 
+- Sur Render, un service gratuit s'endort après 15 minutes sans trafic et met environ une minute à redémarrer.
+- Sur Render, la base est reconstruite à chaque build : le contrôle d'écart de volume n'y a pas d'historique.
 - DVF couvre ici 2025 et les départements 33, 44, 59, 69 et 75.
 - Le prix au m² attribue la valeur totale de la vente à l'habitation, dépendances et terrain compris.
 - Un prix calculé sur peu de ventes est peu fiable.

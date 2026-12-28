@@ -1,12 +1,19 @@
-"""Écrit les résultats réels de la base dans le README : python -m pipelines.report"""
+"""Met à jour les zones balisées du README.
 
+Résultats : python -m pipelines.report
+Liens en ligne : python -m pipelines.report --api URL --portail URL
+"""
+
+import argparse
 from datetime import date
 from pathlib import Path
+from urllib.parse import quote
 
 import duckdb
 
 ROOT = Path(__file__).resolve().parents[1]
 START, END = "<!-- resultats:debut -->", "<!-- resultats:fin -->"
+LINKS_START, LINKS_END = "<!-- deploiement:debut -->", "<!-- deploiement:fin -->"
 TABLES = (
     "raw.ref_communes",
     "raw.ref_departements",
@@ -68,14 +75,44 @@ def build_results(con: duckdb.DuckDBPyConnection) -> str:
     )
 
 
-def update_readme(db: Path = ROOT / "data" / "warehouse.duckdb", readme: Path = ROOT / "README.md"):
+def _replace(readme: Path, start: str, end: str, content: str) -> None:
     text = readme.read_text(encoding="utf-8")
-    head, rest = text.split(START)
-    _, tail = rest.split(END)
+    head, rest = text.split(start)
+    _, tail = rest.split(end)
+    readme.write_text(f"{head}{start}\n{content}\n{end}{tail}", encoding="utf-8")
+
+
+def update_readme(db: Path = ROOT / "data" / "warehouse.duckdb", readme: Path = ROOT / "README.md"):
     with duckdb.connect(str(db), read_only=True) as con:
-        results = build_results(con)
-    readme.write_text(f"{head}{START}\n{results}\n{END}{tail}", encoding="utf-8")
+        _replace(readme, START, END, build_results(con))
+
+
+def update_links(api: str, portal: str, readme: Path = ROOT / "README.md") -> None:
+    """Badges shields.io : ils indiquent si chaque service répond."""
+    badges, links = [], []
+    for label, url, page in (("API", api, "/docs"), ("Portail", portal, "/")):
+        base = url.rstrip("/")
+        image = (
+            f"https://img.shields.io/website?url={quote(base + page, safe='')}"
+            f"&label={label}&up_message=en%20ligne&down_message=hors%20ligne"
+        )
+        badges.append(f"[![{label}]({image})]({base}{page})")
+        links.append(f"- **{label} :** {base}{page}")
+    _replace(readme, LINKS_START, LINKS_END, " ".join(badges) + "\n\n" + "\n".join(links))
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--api")
+    parser.add_argument("--portail")
+    args = parser.parse_args()
+    if bool(args.api) != bool(args.portail):
+        parser.error("--api et --portail vont ensemble")
+    if args.api:
+        update_links(args.api, args.portail)
+    else:
+        update_readme()
 
 
 if __name__ == "__main__":
-    update_readme()
+    main()
