@@ -3,10 +3,6 @@
 [![CI](https://github.com/Andyjr29/ETL-open-data-gouv/actions/workflows/ci.yml/badge.svg)](https://github.com/Andyjr29/ETL-open-data-gouv/actions/workflows/ci.yml)
 
 <!-- deploiement:debut -->
-[![API](https://img.shields.io/website?url=https%3A%2F%2Fetl-open-data-gouv-api.onrender.com%2Fdocs&label=API&up_message=en%20ligne&down_message=hors%20ligne)](https://etl-open-data-gouv-api.onrender.com/docs) [![Portail](https://img.shields.io/website?url=https%3A%2F%2Fetl-open-data-gouv-portail.onrender.com%2F&label=Portail&up_message=en%20ligne&down_message=hors%20ligne)](https://etl-open-data-gouv-portail.onrender.com/)
-
-- **API :** https://etl-open-data-gouv-api.onrender.com/docs
-- **Portail :** https://etl-open-data-gouv-portail.onrender.com/
 <!-- deploiement:fin -->
 
 Ce projet ingère des données publiques issues de data.gouv.fr, de l'INSEE et d'Opendatasoft, les contrôle et les réunit dans un entrepôt DuckDB joint par les codes INSEE (COG). La chaîne repose sur dlt, DuckDB, FastAPI, Datasette et GitHub Actions.
@@ -157,10 +153,10 @@ Sur Google Colab, ajouter le secret `GITHUB_TOKEN` (avec le droit de modifier le
 
 `render.yaml` décrit deux services web Render gratuits : l'API et le portail Datasette.
 
-1. Sur [render.com](https://render.com), choisir **New → Blueprint** et sélectionner ce dépôt.
+1. Sur [render.com](https://render.com), choisir **New → Blueprint** et sélectionner le dépôt.
 2. Chaque build lance le pipeline, contrôles compris, puis démarre le service.
 3. Pour le rafraîchissement quotidien, créer un Deploy Hook par service et l'enregistrer dans les secrets GitHub Actions `RENDER_HOOK_API` et `RENDER_HOOK_PORTAIL`.
-4. Ajouter les liens et badges : `python -m pipelines.report --api URL --portail URL`.
+
 
 ## Méthodologie
 
@@ -177,7 +173,6 @@ Sur Google Colab, ajouter le secret `GITHUB_TOKEN` (avec le droit de modifier le
 - DVF couvre ici 2025 et les départements 33, 44, 59, 69 et 75.
 - Le prix au m² attribue la valeur totale de la vente à l'habitation, dépendances et terrain compris.
 - Un prix calculé sur peu de ventes est peu fiable.
-- Aucun contrôle de plausibilité des prix n'est encore en place.
 - Certaines collectivités d'outre-mer n'ont pas de population dans le jeu INSEE utilisé.
 - La base de l'ingestion quotidienne est conservée dans le cache GitHub Actions, qui n'est pas un stockage durable.
 
